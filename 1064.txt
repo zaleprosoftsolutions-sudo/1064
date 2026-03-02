@@ -1,0 +1,341 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subscription Duration</title>
+  <style>
+    :root{
+      --bg1:#07080c;
+      --bg2:#0f1218;
+      --card: rgba(255,255,255,.06);
+      --line: rgba(255,255,255,.10);
+      --text:#f4f6f8;
+      --muted: rgba(244,246,248,.72);
+      --gold:#E4C465;
+      --gold2:#D4AF37;
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --radius: 18px;
+    }
+
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(900px 450px at 20% 0%, rgba(228,196,101,.18), transparent 60%),
+        radial-gradient(700px 380px at 100% 30%, rgba(212,175,55,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+    }
+
+
+    .wrap{
+      width:min(920px, 100%);
+    }
+
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+
+    .top{
+      padding:16px 16px 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+
+    .dates{
+      display:grid;
+      gap:8px;
+    }
+
+
+    .row{
+      display:flex;
+      gap:10px;
+      align-items:baseline;
+      flex-wrap:wrap;
+    }
+
+
+    .label{
+      font-size:12px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:var(--muted);
+    }
+
+
+    .value{
+      font-size:15px;
+      font-weight:700;
+    }
+
+
+    .pill{
+      margin-left:auto;
+      padding:8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(228,196,101,.35);
+      background: rgba(228,196,101,.10);
+      color: var(--gold);
+      font-size:12px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+
+
+    .mid{
+      padding: 0 16px 14px;
+      display:grid;
+      gap:12px;
+    }
+
+
+    .countGrid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+
+
+    .tile{
+      background: rgba(0,0,0,.26);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      padding: 10px 10px 9px;
+      text-align:center;
+    }
+
+
+    .num{
+      font-size:20px;
+      font-weight:900;
+      line-height:1.1;
+    }
+
+
+    .unit{
+      margin-top:4px;
+      font-size:11px;
+      color: var(--muted);
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+
+
+    .progressWrap{
+      display:grid;
+      gap:8px;
+    }
+
+
+    .progressHeader{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      color: var(--muted);
+      font-size:12px;
+    }
+
+
+    .bar{
+      height:12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+
+
+    .fill{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold2));
+      box-shadow: 0 0 18px rgba(228,196,101,.25);
+      transition: width .5s ease;
+    }
+
+
+    .bottom{
+      padding: 12px 16px 16px;
+      border-top:1px solid rgba(255,255,255,.08);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+
+    .small{
+      font-size:12px;
+      color: var(--muted);
+    }
+
+
+    .status{
+      font-size:12px;
+      font-weight:800;
+      padding:7px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+    }
+
+
+    /* Mobile-first tweaks */
+    @media (max-width:520px){
+      .countGrid{ grid-template-columns: repeat(2, 1fr); }
+      .value{ font-size:14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="group" aria-label="Client subscription duration">
+      <div class="top">
+        <div class="dates">
+          <div class="row">
+            <span class="label">Start</span>
+            <span class="value" id="startText">—</span>
+          </div>
+          <div class="row">
+            <span class="label">End</span>
+            <span class="value" id="endText">—</span>
+          </div>
+        </div>
+        <div class="pill" id="daysLeftPill">—</div>
+      </div>
+
+
+      <div class="mid">
+        <div class="countGrid" aria-label="Countdown">
+          <div class="tile"><div class="num" id="d">0</div><div class="unit">Days</div></div>
+          <div class="tile"><div class="num" id="h">0</div><div class="unit">Hours</div></div>
+          <div class="tile"><div class="num" id="m">0</div><div class="unit">Minutes</div></div>
+          <div class="tile"><div class="num" id="s">0</div><div class="unit">Seconds</div></div>
+        </div>
+
+
+        <div class="progressWrap">
+          <div class="progressHeader">
+            <span>Progress</span>
+            <span id="progressText">—</span>
+          </div>
+          <div class="bar" aria-label="Progress bar">
+            <div class="fill" id="fill"></div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="bottom">
+        <div class="small" id="note">Dubai time (UTC+04:00)</div>
+        <div class="status" id="status">Active</div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    // ✅ Set your period here (Dubai time)
+    // Start: March 2, 2026 00:00 Dubai (+04:00)
+    // End:   April 2, 2026 00:00 Dubai (+04:00)
+    const START = new Date("2026-03-02T00:00:00+04:00");
+    const END   = new Date("2026-04-02T00:00:00+04:00");
+
+
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      year: "numeric", month: "short", day: "2-digit"
+    });
+
+
+    const el = (id) => document.getElementById(id);
+    el("startText").textContent = fmt.format(START);
+    el("endText").textContent = fmt.format(END);
+
+
+    const totalMs = END - START;
+
+
+    function pad(n){ return String(n).padStart(2, "0"); }
+
+
+    function tick(){
+      const now = new Date();
+      const remainingMs = END - now;
+
+
+      // status handling
+      if (now < START){
+        el("status").textContent = "Not started";
+      } else if (now >= END){
+        el("status").textContent = "Expired";
+      } else {
+        el("status").textContent = "Active";
+      }
+
+
+      // countdown (clamp at 0)
+      const ms = Math.max(0, remainingMs);
+      const sec = Math.floor(ms / 1000);
+
+
+      const days = Math.floor(sec / 86400);
+      const hours = Math.floor((sec % 86400) / 3600);
+      const mins = Math.floor((sec % 3600) / 60);
+      const secs = sec % 60;
+
+
+      el("d").textContent = days;
+      el("h").textContent = pad(hours);
+      el("m").textContent = pad(mins);
+      el("s").textContent = pad(secs);
+
+
+      // days-left pill
+      if (now >= END){
+        el("daysLeftPill").textContent = "0 days left";
+      } else if (now < START){
+        el("daysLeftPill").textContent = "Starts soon";
+      } else {
+        el("daysLeftPill").textContent = `${days} day${days===1?"":"s"} left`;
+      }
+
+
+      // progress
+      let progress = 0;
+      if (now <= START) progress = 0;
+      else if (now >= END) progress = 1;
+      else progress = (now - START) / totalMs;
+
+
+      const pct = Math.round(progress * 100);
+      el("fill").style.width = pct + "%";
+      el("progressText").textContent = pct + "%";
+    }
+
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
